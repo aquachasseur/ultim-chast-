@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>🎮 GOAT CHEST LEGENDS</title>
+
+<style>
+
+body{
+  margin:0;
+  font-family:Arial;
+  background:
+  radial-gradient(circle at top,#23234a,#0f0f1a);
+  color:white;
+  text-align:center;
+  overflow-x:hidden;
+}
+
+/* HEADER */
+
+header{
+  padding:20px;
+}
+
+h1{
+  font-size:42px;
+  text-shadow:0 0 15px gold;
+}
+
+/* BUTTONS */
+
+button{
+  padding:10px 15px;
+  margin:5px;
+  border:none;
+  border-radius:10px;
+  background:#2d2d4f;
+  color:white;
+  cursor:pointer;
+  transition:0.2s;
+  font-weight:bold;
+}
+
+button:hover{
+  transform:scale(1.05);
+  background:gold;
+  color:black;
+}
+
+/* INPUT */
+
+input{
+  padding:10px;
+  border:none;
+  border-radius:8px;
+  text-align:center;
+  margin:5px;
+}
+
+/* PANELS */
+
+.panel{
+  display:flex;
+  justify-content:center;
+  gap:15px;
+  flex-wrap:wrap;
+  margin-top:20px;
+}
+
+.box{
+  width:340px;
+  background:rgba(255,255,255,0.05);
+  border:1px solid rgba(255,255,255,0.08);
+  border-radius:15px;
+  padding:15px;
+  backdrop-filter:blur(5px);
+  box-shadow:0 0 10px rgba(255,255,255,0.05);
+}
+
+/* INVENTORY */
+
+#inventory div{
+  display:flex;
+  justify-content:space-between;
+  margin:5px 0;
+  padding:8px;
+  border-radius:8px;
+  background:#111;
+}
+
+/* ROULETTE */
+
+#roulette{
+  width:380px;
+  height:70px;
+  margin:20px auto;
+  border:3px solid gold;
+  border-radius:15px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:#111;
+  font-size:24px;
+  font-weight:bold;
+  box-shadow:0 0 20px rgba(255,215,0,0.3);
+}
+
+/* RARITIES */
+
+.common{color:white;}
+.uncommon{color:#00ff88;}
+.rare{color:#4da6ff;}
+.epic{color:#c44dff;}
+
+.legendary{
+  color:orange;
+  text-shadow:0 0 8px orange;
+}
+
+.mythic{
+  color:red;
+  text-shadow:0 0 10px red;
+}
+
+.exotic{
+  color:#00aaff;
+  text-shadow:0 0 10px #00aaff;
+}
+
+.goat{
+  color:gold;
+  font-weight:bold;
+  text-shadow:0 0 12px gold;
+}
+
+.ultim{
+  color:#00ffee;
+  font-weight:bold;
+  text-shadow:0 0 15px cyan;
+}
+
+.divine{
+  color:#ff00ff;
+  font-weight:bold;
+  text-shadow:
+    0 0 10px #ff00ff,
+    0 0 20px white;
+  animation: divineGlow 1s infinite alternate;
+}
+
+@keyframes divineGlow{
+  from{
+    transform:scale(1);
+  }
+  to{
+    transform:scale(1.06);
+  }
+}
+
+/* ADMIN */
+
+.locked{
+  opacity:0;
+  pointer-events:none;
+  filter:blur(5px);
+}
+
+/* TOAST */
+
+#toast{
+  position:fixed;
+  bottom:20px;
+  left:50%;
+  transform:translateX(-50%);
+  background:#111;
+  border:1px solid gold;
+  padding:10px 20px;
+  border-radius:10px;
+  display:none;
+  z-index:999;
+}
+
+/* ANNOUNCE */
+
+#announcement{
+  width:70%;
+  margin:15px auto;
+  background:#111;
+  border:1px solid gold;
+  border-radius:10px;
+  padding:10px;
+  color:gold;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+
+<h1>🎮 GOAT CHEST LEGENDS</h1>
+
+<input id="playerName" placeholder="Pseudo unique">
+
+<button onclick="setPlayer()">
+PLAY
+</button>
+
+<h3 id="stats"></h3>
+
+</header>
+
+<div class="box" style="margin:auto;">
+
+<h3>📜 RÈGLES DU JEU</h3>
+
+<p>
+🎁 Ouvre des coffres pour gagner des raretés.<br><br>
+
+💰 Chaque rareté rapporte des coins.<br><br>
+
+🏆 Le leaderboard dépend :
+des coins + raretés possédées.<br><br>
+
+👑 GOAT, 💎 ULTIM et 🌌 DIVINE
+sont extrêmement rares.<br><br>
+
+⚡ Les events admin peuvent booster les gains.
+</p>
+
+</div>
+
+<br>
+
+<button onclick="openChest()">
+🎁 Open Chest
+</button>
+
+<button onclick="open100()">
+💰 Open x100 (1000 coins)
+</button>
+
+<button onclick="sellAll()">
+💰 Sell All
+</button>
+
+<button onclick="dailyBonus()">
+🎁 Daily Bonus
+</button>
+
+<button onclick="toggleLuck()">
+⚡ Luck Mode
+</button>
+
+<button onclick="jackpot()">
+🎯 Jackpot
+</button>
+
+<div id="roulette">
+🎰 READY
+</div>
+
+<h2 id="lastItem">---</h2>
+
+<div id="announcement"></div>
+
+<div class="panel">
+
+<div class="box">
+
+<h3>🎒 INVENTAIRE</h3>
+
+<div id="inventory"></div>
+
+</div>
+
+<div class="box">
+
+<h3>🏆 LEADERBOARD</h3>
+
+<div id="leaderboard"></div>
+
+</div>
+
+<div class="box">
+
+<h3>🔐 ADMIN PANEL</h3>
+
+<input id="adminCodeInput"
+placeholder="Admin code">
+
+<button onclick="unlockAdmin()">
+Unlock
+</button>
+
+<p id="adminStatus">
+🔒 LOCKED
+</p>
+
+<div id="adminPanel" class="locked">
+
+<input id="target"
+placeholder="Pseudo joueur">
+
+<br>
+
+<input id="value"
+placeholder="Valeur">
+
+<br>
+
+<button onclick="admCoins()">
+💰 Add Coins
+</button>
+
+<button onclick="admSetCoins()">
+🎯 Set Coins
+</button>
+
+<button onclick="admGiveGoat()">
+👑 Give GOAT
+</button>
+
+<button onclick="admGiveUltim()">
+💎 Give ULTIM
+</button>
+
+<button onclick="admGiveDivine()">
+🌌 Give DIVINE
+</button>
+
+<button onclick="admBoost()">
+⚡ Boost All
+</button>
+
+<button onclick="admWipe()">
+💥 Reset Server
+</button>
+
+<hr>
+
+<h3>📢 GLOBAL MESSAGE</h3>
+
+<input id="announceText"
+placeholder="Message global">
+
+<button onclick="sendAnnouncement()">
+📢 Send
+</button>
+
+<hr>
+
+<h3>🌍 EVENTS</h3>
+
+<button onclick="eventCoinsRain()">
+🌧️ Coins Rain
+</button>
+
+<button onclick="eventMegaDrop()">
+🎁 Mega Drop
+</button>
+
+<button onclick="eventGoatParty()">
+👑 GOAT Party
+</button>
+
+<button onclick="eventUltimHunt()">
+💎 ULTIM Hunt
+</button>
+
+<button onclick="eventLuckyHour()">
+🎰 Lucky Hour
+</button>
+
+</div>
+
+</div>
+
+</div>
+
+<div id="toast"></div>
+
+<script>
+
+/* DATA */
+
+let players =
+JSON.parse(
+localStorage.getItem("players")
+|| "{}"
+);
+
+let current = null;
+let admin = false;
+
+/* EVENTS */
+
+let goatEvent = false;
+let ultimEvent = false;
+let luckyEvent = false;
+
+/* TOAST */
+
+function toast(t){
+
+  let el =
+  document.getElementById("toast");
+
+  el.innerText = t;
+
+  el.style.display = "block";
+
+  setTimeout(()=>{
+    el.style.display = "none";
+  },1500);
+}
+
+/* PLAYER */
+
+function setPlayer(){
+
+  let n =
+  playerName.value.trim();
+
+  if(!n) return;
+
+  current = n;
+
+  if(!players[n]){
+
+    players[n] = {
+
+      coins:0,
+      inventory:{},
+      boost:1,
+      luck:false,
+      last:0
+    };
+  }
+
+  save();
+  render();
+}
+
+/* ADMIN */
+
+function unlockAdmin(){
+
+  if(adminCodeInput.value === "21052011"){
+
+    admin = true;
+
+    adminPanel.classList.remove(
+      "locked"
+    );
+
+    adminStatus.innerText =
+    "🟢 ADMIN";
+
+    toast("ADMIN ON");
+
+  }else{
+
+    admin = false;
+
+    adminPanel.classList.add(
+      "locked"
+    );
+
+    adminStatus.innerText =
+    "🔒 LOCKED";
+
+    toast("Wrong code");
+  }
+}
+
+/* ANNOUNCEMENT */
+
+function sendAnnouncement(){
+
+  if(!admin) return;
+
+  let msg =
+  announceText.value.trim();
+
+  localStorage.setItem(
+    "global_announcement",
+    msg
+  );
+
+  showAnnouncement();
+}
+
+function showAnnouncement(){
+
+  let msg =
+  localStorage.getItem(
+    "global_announcement"
+  );
+
+  if(msg){
+
+    announcement.innerHTML =
+    "📢 " + msg;
+  }
+}
+
+setInterval(showAnnouncement,1000);
+
+/* EVENTS */
+
+function eventCoinsRain(){
+
+  if(!admin) return;
+
+  Object.values(players)
+  .forEach(p=>{
+    p.coins += 500;
+  });
+
+  toast("Coins Rain !");
+}
+
+function eventMegaDrop(){
+
+  if(!admin) return;
+
+  Object.values(players)
+  .forEach(p=>{
+
+    p.inventory["Legendary"] =
+    (p.inventory["Legendary"]||0)+5;
+
+    p.inventory["Mythic"] =
+    (p.inventory["Mythic"]||0)+2;
+  });
+
+  toast("Mega Drop !");
+}
+
+function eventGoatParty(){
+
+  if(!admin) return;
+
+  goatEvent = true;
+
+  toast("GOAT EVENT");
+
+  setTimeout(()=>{
+    goatEvent = false;
+  },60000);
+}
+
+function eventUltimHunt(){
+
+  if(!admin) return;
+
+  ultimEvent = true;
+
+  toast("ULTIM EVENT");
+
+  setTimeout(()=>{
+    ultimEvent = false;
+  },60000);
+}
+
+function eventLuckyHour(){
+
+  if(!admin) return;
+
+  luckyEvent = true;
+
+  toast("Lucky Hour");
+
+  setTimeout(()=>{
+    luckyEvent = false;
+  },60000);
+}
+
+/* VALUES */
+
+function getValue(k){
+
+  return {
+
+    Common:1,
+    Uncommon:2,
+    Rare:4,
+    Epic:8,
+    Legendary:20,
+    Mythic:40,
+    Exotic:80,
+    GOAT:200,
+    ULTIM:1000,
+    DIVINE:5000
+
+  }[k] || 1;
+}
+
+/* ROLL */
+
+function roll(){
+
+  let r = Math.random();
+
+  if(goatEvent){
+    if(r < 0.01)
+    return ["GOAT",300];
+  }
+
+  if(ultimEvent){
+    if(r < 0.005)
+    return ["ULTIM",1000];
+  }
+
+  if(r < 0.0003)
+  return ["DIVINE",5000];
+
+  if(r < 0.5)
+  return ["Common",1];
+
+  if(r < 0.68)
+  return ["Uncommon",2];
+
+  if(r < 0.82)
+  return ["Rare",4];
+
+  if(r < 0.91)
+  return ["Epic",8];
+
+  if(r < 0.965)
+  return ["Legendary",20];
+
+  if(r < 0.989)
+  return ["Mythic",40];
+
+  if(r < 0.996)
+  return ["Exotic",80];
+
+  if(r < 0.999)
+  return ["GOAT",200];
+
+  return ["ULTIM",1000];
+}
+
+/* ROULETTE */
+
+function roulette(final,callback){
+
+  const roulette =
+  document.getElementById(
+    "roulette"
+  );
+
+  const items = [
+    "Common",
+    "Uncommon",
+    "Rare",
+    "Epic",
+    "Legendary",
+    "Mythic",
+    "Exotic",
+    "GOAT",
+    "ULTIM",
+    "DIVINE"
+  ];
+
+  let i = 0;
+  let speed = 60;
+
+  let interval =
+  setInterval(()=>{
+
+    roulette.innerText =
+    "🎰 " +
+    items[i % items.length];
+
+    i++;
+
+    if(i > 15){
+      speed += 8;
+    }
+
+    if(i > 35){
+
+      clearInterval(interval);
+
+      roulette.innerText =
+      "🏁 " + final;
+
+      callback();
+    }
+
+  },speed);
+}
+
+/* OPEN */
+
+function openChest(){
+
+  let p = players[current];
+
+  if(!p) return;
+
+  let [it,val] = roll();
+
+  roulette(it,()=>{
+
+    let reward =
+    val *
+    p.boost *
+    (p.luck ? 2 : 1);
+
+    if(luckyEvent){
+      reward *= 2;
+    }
+
+    p.coins += reward;
+
+    p.inventory[it] =
+    (p.inventory[it] || 0)+1;
+
+    lastItem.innerHTML =
+
+    `<span class="${it.toLowerCase()}">
+      ${it}
+    </span>`;
+
+    if(it === "GOAT"){
+      document.body.style.boxShadow =
+      "0 0 50px gold inset";
+    }
+
+    if(it === "ULTIM"){
+      document.body.style.boxShadow =
+      "0 0 70px cyan inset";
+    }
+
+    if(it === "DIVINE"){
+      document.body.style.boxShadow =
+      "0 0 90px magenta inset";
+    }
+
+    setTimeout(()=>{
+      document.body.style.boxShadow =
+      "none";
+    },1000);
+
+    save();
+    render();
+  });
+}
+
+/* OPEN 100 */
+
+function open100(){
+
+  let p = players[current];
+
+  if(!p) return;
+
+  if(p.coins < 1000){
+
+    toast("❌ Not enough coins");
+
+    return;
+  }
+
+  /* dépense */
+  p.coins -= 1000;
+
+  /* ouvre 100 coffres */
+  for(let i=0;i<100;i++){
+
+    let [it,val] = roll();
+
+    /* ajoute uniquement les raretés */
+    p.inventory[it] =
+    (p.inventory[it] || 0)+1;
+  }
+
+  toast("🎁 100 coffres ouverts");
+
+  save();
+  render();
+}
+
+/* SELL */
+
+function sellAll(){
+
+  let p = players[current];
+
+  let total = 0;
+
+  for(let k in p.inventory){
+
+    total +=
+    p.inventory[k] *
+    getValue(k);
+  }
+
+  p.coins += total;
+
+  p.inventory = {};
+
+  toast("SELL +" + total);
+
+  save();
+  render();
+}
+
+/* DAILY */
+
+function dailyBonus(){
+
+  let p = players[current];
+
+  p.coins += 200;
+
+  toast("+200");
+
+  save();
+  render();
+}
+
+/* FEATURES */
+
+function toggleLuck(){
+
+  let p = players[current];
+
+  p.luck = !p.luck;
+
+  toast(
+    p.luck
+    ? "LUCK ON"
+    : "LUCK OFF"
+  );
+}
+
+function jackpot(){
+
+  let p = players[current];
+
+  if(Math.random() < 0.15){
+
+    p.coins += 500;
+
+    toast("🎯 JACKPOT");
+
+    save();
+    render();
+  }
+}
+
+/* ADMIN TOOLS */
+
+function getT(){
+
+  let t =
+  target.value.trim();
+
+  if(!players[t]){
+
+    players[t] = {
+
+      coins:0,
+      inventory:{},
+      boost:1
+    };
+  }
+
+  return players[t];
+}
+
+function admCoins(){
+
+  if(!admin) return;
+
+  getT().coins +=
+  +value.value || 0;
+
+  save();
+  render();
+}
+
+function admSetCoins(){
+
+  if(!admin) return;
+
+  getT().coins =
+  +value.value || 0;
+
+  save();
+  render();
+}
+
+function admGiveGoat(){
+
+  if(!admin) return;
+
+  getT().inventory["GOAT"] =
+  (getT().inventory["GOAT"]||0)+1;
+
+  save();
+  render();
+}
+
+function admGiveUltim(){
+
+  if(!admin) return;
+
+  getT().inventory["ULTIM"] =
+  (getT().inventory["ULTIM"]||0)+1;
+
+  save();
+  render();
+}
+
+function admGiveDivine(){
+
+  if(!admin) return;
+
+  getT().inventory["DIVINE"] =
+  (getT().inventory["DIVINE"]||0)+1;
+
+  save();
+  render();
+}
+
+function admBoost(){
+
+  if(!admin) return;
+
+  Object.values(players)
+  .forEach(p=>{
+    p.boost = 2;
+  });
+
+  toast("BOOST x2");
+}
+
+function admWipe(){
+
+  if(!admin) return;
+
+  players = {};
+
+  save();
+  render();
+}
+
+/* RENDER */
+
+function render(){
+
+  if(!current) return;
+
+  let p = players[current];
+
+  stats.innerHTML =
+  `💰 ${p.coins}`;
+
+  inventory.innerHTML =
+
+  Object.entries(p.inventory)
+
+  .map(([k,v])=>
+
+  `<div class="${k.toLowerCase()}">
+
+    <span>${k}</span>
+
+    <span>x${v}</span>
+
+  </div>`
+
+  ).join("");
+
+  leaderboard.innerHTML =
+
+  Object.entries(players)
+
+  .map(([n,p])=>{
+
+    let score =
+      p.coins +
+
+      (p.inventory.Common||0)*1 +
+      (p.inventory.Uncommon||0)*2 +
+      (p.inventory.Rare||0)*4 +
+      (p.inventory.Epic||0)*8 +
+      (p.inventory.Legendary||0)*20 +
+      (p.inventory.Mythic||0)*40 +
+      (p.inventory.Exotic||0)*80 +
+      (p.inventory.GOAT||0)*200 +
+      (p.inventory.ULTIM||0)*1000 +
+      (p.inventory.DIVINE||0)*5000;
+
+    return {n,score};
+
+  })
+
+  .sort((a,b)=>b.score-a.score)
+
+  .map((p,i)=>
+
+  `🏆 ${i+1} • ${p.n}
+   • ${p.score}`
+
+  )
+
+  .join("<br>");
+}
+
+/* SAVE */
+
+function save(){
+
+  localStorage.setItem(
+    "players",
+    JSON.stringify(players)
+  );
+}
+
+showAnnouncement();
+
+</script>
+
+</body>
+</html>
